@@ -51,6 +51,62 @@ class PaqueteCaja implements CajaTe{
     }
 }
 
+
+//Ejercicio 5 (Decorator)
+abstract class NotificadorDecorator implements CajaTe{
+
+    protected CajaTe componente;
+
+    public NotificadorDecorator(CajaTe componente){
+        this.componente = componente;
+    }
+
+    @Override
+    public int obtenerCantidad(){
+        return componente.obtenerCantidad();
+    }
+
+    @Override
+    public void mostrar(){
+        componente.mostrar();
+    }
+}
+
+class NotificadorEmail extends NotificadorDecorator{
+
+    public NotificadorEmail(CajaTe componente){
+        super(componente);
+    }
+
+    @Override
+    public int obtenerCantidad(){
+        int cantidad = super.obtenerCantidad();
+        notificadorPorEmail(cantidad);
+        return cantidad;
+    }
+
+    private void notificadorPorEmail(int cantidad){
+        System.out.println("[Email] Se ha enviado un correo al cliente: envio con " + cantidad+ " unidades de té.");
+    }
+}
+
+class NotificadorSMS extends NotificadorDecorator{
+
+    public NotificadorSMS(CajaTe componente){
+        super(componente);
+    }
+
+    public int obtenerCantidad(){
+        int cantidad = super.obtenerCantidad();
+        notificarPorSMS(cantidad);
+        return cantidad;
+    }
+
+    private void notificarPorSMS(int cantidad){
+        System.out.println("[SMS] Se ha enviado un mensaje: envío con " + cantidad + " unidades de té.");
+    }
+}
+
 public class EmpaquetadorTe {
 
     public static void main(String[] args) {
@@ -92,5 +148,16 @@ public class EmpaquetadorTe {
         System.out.println("Este paquete consta de " + paquete2.obtenerCantidad() + " unidades");
         System.out.println("Este paquete consta de " + envioAsia.obtenerCantidad() + " unidades");
         System.out.println("El envío a Asia contiene " + envioAsia.obtenerCantidad() + " unidades de té");
+
+        //Ejercicio 5 (Decorator)
+        System.out.println("\n--- Envío con notificaciones ---");
+
+        // Decorar el envío con email y SMS
+        CajaTe envioNotificado = new NotificadorSMS(new NotificadorEmail(envioAsia));
+
+        // Obtener cantidad y notificar
+        int total = envioNotificado.obtenerCantidad();
+        System.out.println("El envío notificado contiene " + total + " unidades de té.");
+
     }
 }
